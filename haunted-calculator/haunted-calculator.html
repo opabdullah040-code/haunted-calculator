@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FINAL BOSS Haunted Calculator</title>
+  <style>
+    body{
+      margin:0;height:100vh;display:flex;justify-content:center;align-items:center;
+      background:radial-gradient(circle,#2b0000,#000);
+      font-family:Arial,sans-serif;cursor:crosshair;overflow:hidden;
+      animation:pulse 3s infinite;
+    }
+    @keyframes pulse{0%,100%{background:#000}50%{background:#2b0000}}
+    .calculator{
+      background:#120000;padding:18px;border-radius:25px;width:300px;
+      border:3px solid #ff0000;
+      box-shadow:0 0 50px red,0 0 20px purple inset;
+      animation:calcBorder 2s infinite alternate;
+      z-index:10;
+    }
+    @keyframes calcBorder{
+      0%{box-shadow:0 0 40px red,0 0 15px purple inset}
+      50%{box-shadow:0 0 70px red,0 0 30px purple inset}
+      100%{box-shadow:0 0 50px red,0 0 20px purple inset}
+    }
+    #display{
+      width:100%;height:55px;font-size:22px;text-align:right;
+      background:black;color:red;border:2px solid red;border-radius:15px;
+      padding-right:12px;margin-bottom:15px;
+      box-shadow:0 0 15px red inset;
+    }
+    .row{display:flex;justify-content:space-between}
+    button{
+      width:62px;height:48px;margin:5px;font-size:16px;
+      border-radius:25px;border:2px solid red;
+      background:#3b0000;color:white;cursor:pointer;
+    }
+    .operator{background:#6b0000}
+    .equal{background:#008000;border-color:#00ff00}
+    .clear{background:#800000}
+    #blood{
+      position:fixed;inset:0;pointer-events:none;z-index:1;
+      background:repeating-linear-gradient(
+        to bottom,transparent,transparent 90%,rgba(255,0,0,.4) 100%);
+      animation:drip 5s infinite;
+    }
+    @keyframes drip{from{background-position:0 0}to{background-position:0 100%}}
+    #jumpscare{
+      position:fixed;inset:0;display:none;
+      justify-content:center;align-items:center;z-index:9999;
+    }
+    #jumpscare img{width:100%;height:100%;object-fit:cover}
+    #fearText{
+      position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+      color:red;font-size:14px;opacity:.7;z-index:11;
+    }
+    .crawlText{
+      position:fixed;color:red;font-size:20px;font-weight:bold;
+      animation:crawl 10s linear infinite;z-index:9998;
+    }
+    @keyframes crawl{
+      0%{transform:translateY(-50px)}
+      100%{transform:translateY(110vh)}
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="calculator">
+  <input id="display" disabled>
+
+  <div class="row">
+    <button onclick="func('sin')">sin</button>
+    <button onclick="func('cos')">cos</button>
+    <button onclick="func('tan')">tan</button>
+    <button class="clear" onclick="clearDisplay()">C</button>
+  </div>
+
+  <div class="row">
+    <button onclick="func('log')">log</button>
+    <button onclick="func('sqrt')">√</button>
+    <button onclick="func('square')">x²</button>
+    <button class="operator" onclick="press('/')">÷</button>
+  </div>
+
+  <div class="row">
+    <button onclick="press('7')">7</button>
+    <button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button>
+    <button class="operator" onclick="press('*')">×</button>
+  </div>
+
+  <div class="row">
+    <button onclick="press('4')">4</button>
+    <button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button>
+    <button class="operator" onclick="press('-')">−</button>
+  </div>
+
+  <div class="row">
+    <button onclick="press('1')">1</button>
+    <button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button>
+    <button class="operator" onclick="press('+')">+</button>
+  </div>
+
+  <div class="row">
+    <button onclick="press('0')">0</button>
+    <button onclick="press('.')">.</button>
+    <button onclick="press(Math.PI)">π</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<div id="blood"></div>
+<div id="fearText">iam watching you…</div>
+
+<div id="jumpscare">
+  <img src="h:\haunted-calculator\images.jpg\jumpscare.jpg.jfif">
+
+</div>
+
+<audio id="whisper" src="h:\haunted-calculator\sounds\whisper.mp3.mp3"></audio>
+<audio id="laugh" src="h:\haunted-calculator\sounds\laugh.mp3.mp3"></audio>
+<audio id="scream" src="h:\haunted-calculator\sounds\scream.mp3.mp3"></audio>
+<audio id="growl" src="h:\haunted-calculator\sounds\growl.mp3.mp3"></audio>
+
+<script>
+const display=document.getElementById("display");
+const jumpscareBox=document.getElementById("jumpscare");
+const fearText=document.getElementById("fearText");
+let horror=true;
+
+function crawlText(){
+  if(!horror)return;
+  const t=document.createElement("div");
+  t.className="crawlText";
+  t.textContent=["HELP ME","666","RUN","I SEE YOU"][Math.floor(Math.random()*4)];
+  t.style.left=Math.random()*80+"%";
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),10000);
+}
+setInterval(crawlText,2000);
+
+function randomSound(){
+  if(!horror)return;
+  [whisper,laugh,growl][Math.floor(Math.random()*3)].play();
+}
+
+function jumpscare(){
+  jumpscareBox.style.display="flex";
+  scream.play();
+  setTimeout(()=>jumpscareBox.style.display="none",600);
+}
+
+function press(v){
+  randomSound();
+  if(Math.random()<0.07) jumpscare();
+  display.value+=v;
+}
+function clearDisplay(){display.value=""}
+function calculate(){
+  try{display.value=eval(display.value)}
+  catch{display.value="ERROR"}
+}
+function func(t){
+  let v=parseFloat(display.value)||0;
+  if(t=="sin")display.value=Math.sin(v);
+  if(t=="cos")display.value=Math.cos(v);
+  if(t=="tan")display.value=Math.tan(v);
+  if(t=="log")display.value=Math.log10(v);
+  if(t=="sqrt")display.value=Math.sqrt(v);
+  if(t=="square")display.value=v*v;
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    horror=!horror;
+    fearText.textContent=horror?"iam watching you…":"SAFE MODE";
+  }
+});
+</script>
+
+</body>
+</html>
